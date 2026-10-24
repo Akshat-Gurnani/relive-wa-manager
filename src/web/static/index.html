@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relive Campaign Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="/static/logo-white.png">
+<style>
+  :root {
+    --bg: #0B0E14; --foreground: #fff; --primary: #F06043; --primary-hover: #F27A62; --secondary: #1D3369;
+    --border: rgba(255,255,255,.1); --muted: rgba(255,255,255,.6); --glass: rgba(255,255,255,.03);
+    --danger: #ff8a7a; --warn: #f2c14e; --ok: #4fd18b;
+    --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--foreground); font: 15px/1.6 var(--font); -webkit-font-smoothing: antialiased; min-height: 100vh; position: relative; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle at 15% 50%, rgba(29,51,105,.45), transparent 50%), radial-gradient(circle at 85% 30%, rgba(240,96,67,.25), transparent 50%);
+    animation: liquid 25s ease-in-out infinite alternate; }
+  @keyframes liquid { 0% { transform: scale(1) translate(0,0); } 50% { transform: scale(1.1) translate(-2%,2%); } 100% { transform: scale(1) translate(2%,-2%); } }
+  @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; border-bottom: 1px solid var(--border);
+    background: rgba(11,14,20,.6); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); position: sticky; top: 0; z-index: 10; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { height: 40px; width: auto; }
+  .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+  .brand h1 span { color: var(--primary); }
+  main { display: grid; grid-template-columns: minmax(320px, 430px) 1fr; gap: 24px; padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 880px) { main { grid-template-columns: 1fr; padding: 16px; } header { padding: 12px 16px; } }
+
+  .card { background: var(--glass); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--border);
+    border-radius: 24px; padding: 22px; margin-bottom: 24px; box-shadow: 0 30px 60px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.1); }
+  .card h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--primary); margin-bottom: 14px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], input[type=number], textarea, input[type=file] { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px;
+    background: rgba(255,255,255,.04); color: var(--foreground); font: inherit; transition: border-color .2s, box-shadow .2s; }
+  input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(240,96,67,.2); }
+  input[type=file]::file-selector-button { margin-right: 12px; padding: 4px 14px; border: 1px solid var(--primary); border-radius: 99px; background: transparent; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; }
+  input[type=checkbox] { accent-color: var(--primary); }
+  textarea { min-height: 110px; resize: vertical; }
+  code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 6px; font-size: 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+
+  button { font: inherit; font-weight: 700; padding: 10px 24px; border-radius: 9999px; border: 1px solid var(--border); background: transparent; color: var(--foreground); cursor: pointer; transition: all .3s ease; }
+  button:hover:not(:disabled) { background: rgba(255,255,255,.08); }
+  button.primary { background: linear-gradient(135deg, var(--primary), #FF8566); border: none; color: #fff; box-shadow: 0 10px 30px rgba(240,96,67,.3); position: relative; overflow: hidden; }
+  button.primary:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); box-shadow: 0 16px 36px rgba(240,96,67,.5); background: linear-gradient(135deg, var(--primary-hover), #FF8566); }
+  button.danger { color: var(--danger); border-color: var(--danger); }
+  button.danger:hover:not(:disabled) { background: rgba(255,138,122,.12); }
+  button.outline { color: var(--primary); border-color: var(--primary); }
+  button.outline:hover:not(:disabled) { background: rgba(240,96,67,.1); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .msg { font-size: 13px; margin-top: 8px; }
+  .msg.err { color: var(--danger); } .msg.ok { color: var(--ok); } .msg.warn { color: var(--warn); }
+
+  .bar { height: 10px; background: rgba(255,255,255,.08); border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--primary), #FF8566); border-radius: 99px; transition: width .4s; }
+  .stats { display: flex; gap: 32px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .stats b { color: var(--foreground); font-size: 28px; font-weight: 800; display: block; line-height: 1.2; }
+  .pill { font-size: 12px; font-weight: 600; padding: 4px 14px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); }
+  .pill.running { color: var(--ok); border-color: var(--ok); } .pill.paused { color: var(--warn); border-color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  #log { background: rgba(0,0,0,.35); color: #d6dde6; font: 12.5px/1.6 ui-monospace, Menlo, Consolas, monospace; padding: 14px; border-radius: 16px; border: 1px solid var(--border); height: 320px; overflow-y: auto; white-space: pre-wrap; }
+  #log .WARNING { color: var(--warn); } #log .ERROR, #log .CRITICAL { color: var(--danger); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="/static/logo-white.png" alt="Relive Solutions"><h1>WhatsApp <span>Campaign Manager</span></h1></div>
+  <div class="row"><span id="pill" class="pill">Idle</span><button id="quit" class="outline" title="Stop everything and close the app">Quit app</button></div>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <h2>1. Lead sheet</h2>
+      <input type="file" id="sheetFile" accept=".xlsx">
+      <div class="hint">Columns: Phone (required), Name, Message. Status is filled in for you.</div>
+      <div id="sheetMsg" class="msg"></div>
+    </div>
+    <div class="card">
+      <h2>2. Message</h2>
+      <textarea id="message">{Hi|Hello} {Name}, this is Relive. {Hope you're well.|Hope you're doing great.}</textarea>
+      <div class="hint">Used when a row has no Message. <code>{Name}</code> inserts a column; <code>{a|b}</code> picks one at random.</div>
+      <label>Attachment (optional) &mdash; sent with the message to every lead</label>
+      <input type="file" id="attFile" accept=".mp4,.jpg,.jpeg,.png,.pdf">
+      <div class="hint">Video (.mp4), image (.jpg, .png) or document (.pdf). The message above becomes its caption.</div>
+      <div class="row" style="margin-top:8px"><span id="attMsg" class="msg" style="margin:0"></span><button id="attClear" class="outline" style="display:none;padding:4px 14px">Remove</button></div>
+    </div>
+    <div class="card">
+      <h2>3. Safety timings</h2>
+      <div class="grid">
+        <div><label>Min delay (s)</label><input type="number" id="min_delay" value="20"></div>
+        <div><label>Max delay (s)</label><input type="number" id="max_delay" value="45"></div>
+        <div><label>Batch size</label><input type="number" id="batch_size" value="20"></div>
+        <div><label>Max messages (0 = all)</label><input type="number" id="max_messages" value="0"></div>
+        <div><label>Batch break min (s)</label><input type="number" id="break_min" value="120"></div>
+        <div><label>Batch break max (s)</label><input type="number" id="break_max" value="300"></div>
+        <div><label>Country code</label><input type="text" id="country_code" value="91"></div>
+        <div><label>&nbsp;</label><label style="margin:8px 0"><input type="checkbox" id="resume" checked> Skip rows already Sent</label></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>Campaign</h2>
+      <div class="row">
+        <button class="primary" id="start">Start</button>
+        <button id="pause" disabled>Pause</button>
+        <button class="danger" id="stop" disabled>Stop</button>
+        <button id="download" class="outline" disabled>Download results</button>
+      </div>
+      <div id="runMsg" class="msg"></div>
+      <div class="bar" style="margin-top:14px"><div id="barFill"></div></div>
+      <div class="stats"><div><b id="sDone">0</b>processed</div><div><b id="sTotal">0</b>queued</div><div><b id="sPct">0%</b>complete</div></div>
+    </div>
+    <div class="card">
+      <h2>Leads preview <span id="leadCount" style="text-transform:none"></span></h2>
+      <div style="overflow-x:auto"><table><thead><tr><th>Row</th><th>Phone</th><th>Name</th><th>Status</th></tr></thead><tbody id="leads"><tr><td colspan="4" class="hint">Upload a sheet to preview leads.</td></tr></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Live log</h2>
+      <div id="log"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let attachmentPath = "", since = 0, state = {};
+
+function say(el, text, cls) { el.textContent = text || ""; el.className = "msg " + (cls || ""); }
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  let body = {};
+  try { body = await r.json(); } catch (_) {}
+  if (!r.ok) throw new Error(body.error || "Request failed");
+  return body;
+}
+
+async function upload(kind, file) {
+  return api(`/api/upload/${kind}?filename=${encodeURIComponent(file.name)}`, { method: "POST", body: file });
+}
+
+$("sheetFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  say($("sheetMsg"), "Reading...", "");
+  try {
+    const d = await upload("sheet", f);
+    say($("sheetMsg"), `${d.filename}: ${d.total} valid lead(s)` + (d.warnings.length ? `, ${d.warnings.length} skipped` : ""), d.warnings.length ? "warn" : "ok");
+    renderLeads(d);
+  } catch (err) { say($("sheetMsg"), err.message, "err"); }
+};
+
+$("attFile").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) { clearAttachment(); return; }
+  say($("attMsg"), "Uploading...", "");
+  try {
+    const d = await upload("attachment", f);
+    attachmentPath = d.path;
+    say($("attMsg"), `Attached: ${d.filename}`, "ok");
+    $("attClear").style.display = "";
+  } catch (err) { clearAttachment(); say($("attMsg"), err.message, "err"); }
+};
+
+function clearAttachment() {
+  attachmentPath = ""; $("attFile").value = ""; $("attClear").style.display = "none"; say($("attMsg"), "");
+}
+$("attClear").onclick = clearAttachment;
+
+function renderLeads(d) {
+  const body = $("leads"); body.textContent = "";
+  $("leadCount").textContent = d.total > d.preview.length ? `(first ${d.preview.length} of ${d.total})` : `(${d.total})`;
+  for (const l of d.preview) {
+    const tr = document.createElement("tr");
+    for (const v of [l.row, l.phone, l.name, l.status]) {
+      const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
+  for (const w of d.warnings) {
+    const tr = document.createElement("tr"), td = document.createElement("td");
+    td.colSpan = 4; td.className = "hint"; td.textContent = w; tr.appendChild(td); body.appendChild(tr);
+  }
+}
+
+function payload() {
+  const num = id => $(id).value;
+  return {
+    message: $("message").value, attachment: attachmentPath, country_code: $("country_code").value,
+    min_delay: num("min_delay"), max_delay: num("max_delay"), batch_size: num("batch_size"),
+    break_min: num("break_min"), break_max: num("break_max"), max_messages: num("max_messages"),
+    resume: $("resume").checked,
+  };
+}
+
+async function act(path, body) {
+  try {
+    await api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    say($("runMsg"), "");
+  } catch (err) { say($("runMsg"), err.message, "err"); }
+  poll();
+}
+
+$("start").onclick = () => act("/api/start", payload());
+$("pause").onclick = () => act(state.paused ? "/api/resume" : "/api/pause");
+$("stop").onclick = () => act("/api/stop");
+$("download").onclick = () => { location.href = "/api/results"; };
+$("quit").onclick = async () => {
+  if (state.running && !confirm("A campaign is running. Stop it and quit?")) return;
+  try { await api("/api/quit", { method: "POST" }); } catch (_) {}
+  document.body.textContent = "Relive has been closed. You can close this tab.";
+};
+
+function render(s) {
+  state = s;
+  const pill = $("pill");
+  pill.textContent = s.running ? (s.paused ? "Paused" : "Running") : "Idle";
+  pill.className = "pill " + (s.running ? (s.paused ? "paused" : "running") : "");
+  $("start").disabled = s.running;
+  $("pause").disabled = !s.running; $("pause").textContent = s.paused ? "Resume" : "Pause";
+  $("stop").disabled = !s.running;
+  $("download").disabled = !s.sheet;
+  const pct = s.total ? Math.round(100 * s.done / s.total) : 0;
+  $("barFill").style.width = pct + "%";
+  $("sDone").textContent = s.done; $("sTotal").textContent = s.total; $("sPct").textContent = pct + "%";
+  if (!s.running && s.summary) say($("runMsg"), s.summary, "ok");
+  if (s.logs.length) {
+    const log = $("log"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+    for (const l of s.logs) {
+      const div = document.createElement("div"); div.className = l.level; div.textContent = l.text; log.appendChild(div);
+    }
+    if (atEnd) log.scrollTop = log.scrollHeight;
+  }
+  since = s.next;
+}
+
+async function poll() {
+  try { render(await api("/api/state?since=" + since)); } catch (_) {}
+}
+poll(); setInterval(poll, 1000);
+</script>
+</body>
+</html>
